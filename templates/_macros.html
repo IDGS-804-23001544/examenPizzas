@@ -1,0 +1,21 @@
+{% macro campo(field) %}
+
+<div class="flex items-center gap-2 mb-2">
+    <div class="w-24 font-medium">
+        {{ field.label }}
+    </div>
+
+    <div class="flex-1">
+        {{ field(class="border rounded px-2 py-1 w-full") }}
+
+        {% if field.errors %}
+            <ul>
+            {% for error in field.errors %}
+                <li class="text-red-600 text-sm">{{ error }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+
+{% endmacro %}

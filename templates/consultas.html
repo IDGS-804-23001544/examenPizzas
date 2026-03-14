@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+
+<div class="max-w-5xl mx-auto bg-blue-200 p-6 border">
+
+<h1 class="text-2xl font-bold mb-4">Consulta de ventas</h1>
+
+<hr class="my-4">
+
+<h3 class="font-semibold mb-3">Consulta de ventas</h3>
+
+<form method="POST" action="{{ url_for('consultas') }}" class="mb-4 flex justify-center">
+{{ form.csrf_token }}
+
+<div class="flex gap-6 items-center">
+
+<div class="flex gap-2">
+<input type="text" name="dia_consulta" placeholder="Ingrese día de la semana" class="border p-1">
+<button type="submit" name="accion" value="consultar_dia" class="px-2 py-1 bg-gray-300 border hover:bg-gray-400">
+Consultar por día
+</button>
+</div>
+
+<div class="flex gap-2">
+<input type="text" name="mes_consulta" placeholder="Ingrese nombre del mes" class="border p-1">
+<button type="submit" name="accion" value="consultar_mes" class="px-2 py-1 bg-gray-300 border hover:bg-gray-400">
+Consultar por mes
+</button>
+</div>
+
+</div>
+
+</form>
+
+{% if resultados_consulta %}
+
+<h4 class="font-semibold mt-4 mb-2">Resultados de la consulta:</h4>
+
+<ul>
+
+{% for venta in resultados_consulta %}
+
+<li>
+
+<strong>{{ venta.nombre }}</strong> - Total: ${{ venta.total }} - Fecha: {{ venta.fecha }}
+
+<button onclick="document.getElementById('detalle-{{ loop.index0 }}').classList.toggle('hidden')" 
+class="ml-2 px-2 py-1 bg-gray-200 border hover:bg-gray-300 text-sm">
+
+Ver detalle
+
+</button>
+
+<div id="detalle-{{ loop.index0 }}" class="hidden ml-4 mt-1 border p-2 bg-gray-100">
+
+<ul>
+
+{% for detalle in venta.detalles %}
+
+<li>
+
+{{ detalle.cantidad }} x {{ detalle.pizza.tamano }} con {{ detalle.pizza.ingredientes }} - Subtotal ${{ detalle.subtotal }}
+
+</li>
+
+{% endfor %}
+
+</ul>
+
+</div>
+
+</li>
+
+{% endfor %}
+
+</ul>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+{% block container %}
+{% import "_macros.html" as macros %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='dist/output.css') }}">
+
+<div class="max-w-5xl mx-auto bg-blue-200 p-6 border">
+
+<h1 class="text-2xl font-bold mb-4">Examen Pizzas</h1>
+
+<!-- MENSAJES FLASH -->
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+
+<div class="bg-green-200 border p-2 mb-4">
+{% for message in messages %}
+<p>{{ message }}</p>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<form method="POST" novalidate>
+{{ form.csrf_token }}
+
+<!-- DATOS -->
+
+<div class="grid grid-cols-4 gap-4 mb-6">
+{{ macros.campo(form.nombre) }}
+{{ macros.campo(form.direccion) }}
+{{ macros.campo(form.telefono) }}
+{{ macros.campo(form.fecha_compra) }}
+</div>
+
+<div class="grid grid-cols-3 gap-4">
+
+<!-- TAMAÑO -->
+
+<div class="border bg-white p-4">
+<h3 class="font-semibold mb-2">Tamaño Pizza</h3>
+{% for radio in form.tamano %}
+<div class="flex items-center gap-2 mb-1">
+{{ radio }} {{ radio.label }}
+</div>
+{% endfor %}
+</div>
+
+<!-- INGREDIENTES -->
+
+<div class="border bg-white p-4">
+<h3 class="font-semibold mb-2">Ingredientes</h3>
+<div class="space-y-2">
+{% for ingrediente in form.ingredientes %}
+<div class="flex items-center gap-2">
+{{ ingrediente(class="w-4 h-4") }}
+{{ ingrediente.label(class="cursor-pointer") }}
+</div>
+{% endfor %}
+</div>
+
+{% if form.ingredientes.errors %}
+
+<ul>
+{% for error in form.ingredientes.errors %}
+<li class="text-red-600 text-sm">{{ error }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+</div>
+
+<!-- NUMERO -->
+
+<div class="border bg-white p-4">
+{{ macros.campo(form.num_pizzas) }}
+
+<button type="submit" class="mt-2 px-4 py-1 bg-gray-300 border hover:bg-gray-400">
+Agregar
+</button>
+</div>
+
+</div>
+</form>
+
+<!-- TABLA Y VENTAS -->
+
+<div class="grid grid-cols-2 gap-4 mt-6">
+
+<!-- TABLA -->
+
+<div class="border bg-white p-4">
+
+<table class="w-full border text-sm">
+
+<thead class="bg-gray-200">
+<tr>
+<th class="border p-1">Tamaño</th>
+<th class="border p-1">Ingredientes</th>
+<th class="border p-1">Num. Pizzas</th>
+<th class="border p-1">Sub Total</th>
+<th class="border p-1">Acción</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for pedido in pedidos %}
+
+<tr>
+<td class="border p-1">{{ pedido.tamano }}</td>
+<td class="border p-1">{{ pedido.ingredientes }}</td>
+<td class="border p-1">{{ pedido.cantidad }}</td>
+<td class="border p-1">$ {{ pedido.subtotal }}</td>
+
+<td class="border p-1 text-center">
+<a href="{{ url_for('quitar', index=loop.index0) }}" class="text-red-600 hover:underline">
+Quitar
+</a>
+</td>
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+<div class="flex gap-3 mt-3">
+<a href="{{ url_for('terminar') }}" class="px-3 py-1 border bg-gray-200 hover:bg-gray-300">
+Terminar
+</a>
+</div>
+
+</div>
+
+<!-- VENTAS DEL DIA -->
+
+<div class="border bg-white p-4">
+
+<h3 class="font-semibold mb-3">Ventas del día</h3>
+
+{% for venta in ventas %}
+
+<p class="text-lg">{{ venta.nombre }} total ${{ venta.total }}</p>
+{% endfor %}
+
+<div class="mt-4 font-bold text-lg">
+Ventas totales del día: ${{ total_dia }}
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}
